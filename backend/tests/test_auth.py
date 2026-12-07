@@ -96,3 +96,21 @@ def test_tampered_cookie_rejected(client, staff):
 
 def test_demo_accounts_hidden_by_default(client):
     assert client.get("/api/auth/demo-accounts").json() == []
+
+
+def test_database_url_accepts_host_style_scheme():
+    from app.core.config import Settings
+
+    assert Settings(database_url="postgres://u:p@h/db").database_url == "postgresql+psycopg://u:p@h/db"
+    assert Settings(database_url="postgresql://u@h/db").database_url == "postgresql+psycopg://u@h/db"
+    kept = "postgresql+psycopg://u@h/db"
+    assert Settings(database_url=kept).database_url == kept
+
+
+def test_hosted_database_urls_get_the_psycopg_driver():
+    from app.core.config import Settings
+
+    assert Settings(database_url="postgres://u:p@h/db").database_url == "postgresql+psycopg://u:p@h/db"
+    assert Settings(database_url="postgresql://u@h/db").database_url == "postgresql+psycopg://u@h/db"
+    kept = "postgresql+psycopg://u@h/db"
+    assert Settings(database_url=kept).database_url == kept

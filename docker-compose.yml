@@ -1,0 +1,30 @@
+# Local, production-like run: `docker compose up --build`, then open http://localhost:8000
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: mesa
+      POSTGRES_PASSWORD: mesa
+      POSTGRES_DB: mesa
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mesa"]
+      interval: 2s
+      retries: 20
+  app:
+    build: .
+    depends_on:
+      db: { condition: service_healthy }
+    ports: ["8000:8000"]
+    environment:
+      MESA_DATABASE_URL: postgresql://mesa:mesa@db:5432/mesa
+      MESA_SECRET_KEY: ${MESA_SECRET_KEY:?set MESA_SECRET_KEY, e.g. python -c "import secrets; print(secrets.token_urlsafe(48))"}
+      MESA_COOKIE_SECURE: "false"   # plain http on localhost
+      MESA_SHOW_DEMO_LOGINS: "true"
+      MESA_ALLOW_DEMO_PASSWORDS: "1"
+      MESA_SEED_DEMO_ORDERS: "1"
+    # Named volume starts as a copy of the bundled photos, then keeps admin uploads.
+    volumes: [media:/app/backend/media]
+volumes:
+  pgdata:
+  media:

@@ -1,7 +1,7 @@
 """Seed MESA with a realistic restaurant.
 
     python -m app.seed                 # settings, staff accounts, menu (idempotent)
-    python -m app.seed --demo-orders   # also ~30 days of order history + live kitchen tickets
+    python -m app.seed --demo-orders   # also ~75 days of order history + live kitchen tickets
     python -m app.seed --reset ...     # wipe all data first
 
 Staff passwords come from MESA_ADMIN_PASSWORD / MESA_KITCHEN_PASSWORD. Without them the
