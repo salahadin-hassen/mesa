@@ -1,0 +1,15 @@
+.pgdata/
+node_modules/
+dist/
+.venv/
+__pycache__/
+*.pyc
+.env
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+backend/media/menu/upload-*
+frontend/test-results/
+frontend/playwright-report/
+frontend/coverage/
+*.log
