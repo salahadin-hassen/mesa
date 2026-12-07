@@ -16,7 +16,6 @@ function DishRow({ item }: { item: MenuItem }) {
         to={`/menu/${item.slug}`}
         className="group grid grid-cols-[5.5rem_1fr] gap-4 py-5 sm:grid-cols-[7rem_1fr] sm:gap-5"
         data-testid="dish-row"
-        aria-label={`${item.name}, ${formatMenuPrice(item.base_price)}${soldOut ? ', sold out' : ''}`}
       >
         <div className="aspect-square overflow-hidden rounded-[3px] bg-bone">
           {item.image_url && (

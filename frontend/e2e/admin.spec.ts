@@ -2,12 +2,16 @@ import { expect, test } from '@playwright/test'
 import { ADMIN, login, placeOrder } from './helpers'
 
 test('admin signs in, sees live analytics, creates a dish and toggles availability', async ({ page, request }) => {
-  await placeOrder(request, 'margherita', 'Dana Scully')
   await login(page, ADMIN)
   await expect(page).toHaveURL(/\/admin$/)
   await expect(page.getByRole('heading', { name: /Rosa/ })).toBeVisible()
-  // Analytics come from the database: a fresh seed plus one order.
-  await expect(page.getByTestId('stat-Orders')).toHaveText('1')
+  // Analytics come from the database: a new order moves the count by exactly one.
+  const stat = page.getByTestId('stat-Orders')
+  await expect(stat).toHaveText(/^\d+$/)
+  const before = Number(await stat.textContent())
+  await placeOrder(request, 'margherita', 'Dana Scully')
+  await page.reload()
+  await expect(stat).toHaveText(String(before + 1))
   await expect(page.getByText('Most ordered dishes')).toBeVisible()
   await expect(page.getByText('Margherita').first()).toBeVisible()
 

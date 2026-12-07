@@ -1,13 +1,15 @@
 import { lazy, Suspense } from 'react'
 import { createBrowserRouter, Link } from 'react-router'
 import { RequireRole } from '@/features/auth/RequireRole'
-import { LoginPage } from '@/features/auth/LoginPage'
-import { CheckoutPage } from '@/features/site/CheckoutPage'
 import { HomePage } from '@/features/site/HomePage'
 import { ItemPage } from '@/features/site/ItemPage'
 import { MenuPage } from '@/features/site/MenuPage'
 import { SiteLayout } from '@/features/site/SiteLayout'
-import { TrackPage } from '@/features/site/TrackPage'
+
+// Form-heavy pages (zod, react-hook-form) load on demand; browsing stays light.
+const CheckoutPage = lazy(() => import('@/features/site/CheckoutPage').then((m) => ({ default: m.CheckoutPage })))
+const TrackPage = lazy(() => import('@/features/site/TrackPage').then((m) => ({ default: m.TrackPage })))
+const LoginPage = lazy(() => import('@/features/auth/LoginPage').then((m) => ({ default: m.LoginPage })))
 
 // Staff surfaces are split out so customers never download them.
 const AdminLayout = lazy(() => import('@/features/admin/AdminLayout'))
@@ -41,12 +43,12 @@ export const router = createBrowserRouter([
       { path: '/', element: <HomePage /> },
       { path: '/menu', element: <MenuPage /> },
       { path: '/menu/:slug', element: <ItemPage /> },
-      { path: '/checkout', element: <CheckoutPage /> },
-      { path: '/track/:token', element: <TrackPage /> },
+      { path: '/checkout', element: wrap(<CheckoutPage />) },
+      { path: '/track/:token', element: wrap(<TrackPage />) },
       { path: '*', element: <NotFound /> },
     ],
   },
-  { path: '/login', element: <LoginPage /> },
+  { path: '/login', element: wrap(<LoginPage />) },
   {
     path: '/admin',
     element: <RequireRole roles={['admin']}>{wrap(<AdminLayout />)}</RequireRole>,

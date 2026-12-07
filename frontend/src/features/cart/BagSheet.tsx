@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { X } from 'lucide-react'
 import { QuantityStepper } from '@/components/mesa/quantity'
@@ -16,6 +17,11 @@ export function BagSheet({ open, onOpenChange }: { open: boolean; onOpenChange: 
   const q = quote.data && quote.data.lines.length === lines.length ? quote.data : undefined
   const canOrder = restaurant?.can_order_now !== false
   const ready = !!q && q.ok && canOrder && !quote.isFetching
+
+  // Checkout is split into its own chunk; fetch it while the guest reviews the bag.
+  useEffect(() => {
+    if (open) void import('@/features/site/CheckoutPage')
+  }, [open])
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>

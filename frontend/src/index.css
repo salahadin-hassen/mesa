@@ -10,7 +10,7 @@
  * MESA design tokens
  * linen   #F3EFE7  page        bone   #E8E1D4  quiet surface   paper #FBF9F5  raised surface
  * forest  #1E3A2B  accent/CTA  ink    #1B211D  text            stone #66655B  secondary text
- * line    #D8D0C1  rules       brass  #9A7234  featured/open   ember #B0432C  errors, cancel
+ * line    #D8D0C1  rules       brass  #835F24  featured/open   ember #B0432C  errors, cancel
  */
 @theme {
   --color-linen: #f3efe7;
@@ -22,7 +22,7 @@
   --color-ink: #1b211d;
   --color-stone: #66655b;
   --color-line: #d8d0c1;
-  --color-brass: #9a7234;
+  --color-brass: #835f24;
   --color-ember: #b0432c;
   --color-sage: #dfe6dc;
 
