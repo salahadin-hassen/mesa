@@ -55,7 +55,7 @@ UNSPLASH = "Photo: Unsplash"
 
 # (group name, min, max, [(option, delta, default)])
 PIZZA = [
-    ("Size", 1, 1, [('12" — serves one', D("0"), True), ('16" — for the table', D("7"), False)]),
+    ("Size", 1, 1, [("12-inch", D("0"), True), ("16-inch, to share", D("7"), False)]),
     ("Base", 1, 1, [("Classic sourdough", D("0"), True), ("Gluten-free", D("3"), False)]),
     (
         "Extras",
