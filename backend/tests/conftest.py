@@ -6,6 +6,9 @@ os.environ["MESA_DATABASE_URL"] = os.environ.get(
     "MESA_TEST_DATABASE_URL", "postgresql+psycopg://mesa@127.0.0.1:5544/mesa_test"
 )
 os.environ.setdefault("MESA_SECRET_KEY", "test-secret-key-test-secret-key-test-secret")
+# Tests must not depend on whatever a developer has in backend/.env.
+os.environ["MESA_SHOW_DEMO_LOGINS"] = "false"
+os.environ["MESA_ENVIRONMENT"] = "development"
 
 import pytest
 from alembic import command

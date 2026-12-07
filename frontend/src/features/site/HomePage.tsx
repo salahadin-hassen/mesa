@@ -45,7 +45,7 @@ function Hero({ r }: { r?: Restaurant }) {
             {r?.delivery_eta_minutes ?? 45}.
           </p>
         </div>
-        <h1 className="hero-rise mt-6 -mb-[0.07em] -ml-[0.04em] font-display text-[30.5vw] leading-[0.8] tracking-[-0.035em] md:mt-8 2xl:text-[27rem]">
+        <h1 className="hero-rise pointer-events-none mt-6 -mb-[0.07em] -ml-[0.04em] font-display text-[30.5vw] leading-[0.8] tracking-[-0.035em] md:mt-8 2xl:text-[27rem]">
           MESA
         </h1>
       </div>

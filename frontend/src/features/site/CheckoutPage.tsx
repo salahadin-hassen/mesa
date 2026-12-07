@@ -315,6 +315,11 @@ export function CheckoutPage() {
               <span>{place.isPending ? 'Placing order…' : 'Place order'}</span>
               {q && <span className="tabular">{formatMoney(q.total)}</span>}
             </Button>
+            {place.isError && !place.isPending && (
+              <p role="alert" className="mt-3 rounded-md bg-ember/8 px-3 py-2 text-sm text-ember">
+                {place.error instanceof ApiError ? place.error.message : 'Something went wrong. Try again.'}
+              </p>
+            )}
             <p className="mt-3 text-center text-xs text-muted-foreground">
               Prices are confirmed by the restaurant when you place the order.
             </p>

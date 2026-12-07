@@ -16,11 +16,11 @@ case "${1:-start}" in
       echo "shared_buffers = 64MB" >> "$DATA/postgresql.conf"
     fi
     "$PGBIN/pg_ctl" -D "$DATA" -l "$DATA/server.log" status >/dev/null 2>&1 || "$PGBIN/pg_ctl" -D "$DATA" -l "$DATA/server.log" -w start >/dev/null
-    for db in mesa mesa_test; do
+    for db in mesa mesa_test mesa_e2e; do
       "$PGBIN/psql" -h 127.0.0.1 -p "$PORT" -U mesa -d postgres -tAc "select 1 from pg_database where datname='$db'" | grep -q 1 \
         || "$PGBIN/createdb" -h 127.0.0.1 -p "$PORT" -U mesa "$db"
     done
-    echo "PostgreSQL running on 127.0.0.1:$PORT (databases: mesa, mesa_test)";;
+    echo "PostgreSQL running on 127.0.0.1:$PORT (databases: mesa, mesa_test, mesa_e2e)";;
   stop) "$PGBIN/pg_ctl" -D "$DATA" stop;;
   status) "$PGBIN/pg_ctl" -D "$DATA" status;;
 esac

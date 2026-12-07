@@ -92,7 +92,7 @@ def delete_category(category_id: int, db: DB, _: AdminUser) -> Response:
     if cat is None:
         raise not_found("Category")
     if db.scalar(select(func.count()).where(MenuItem.category_id == category_id)):
-        raise conflict("category_not_empty", "Move or delete this category's items first")
+        raise conflict("category_not_empty", "Move or delete this category’s items first")
     db.delete(cat)
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)

@@ -70,9 +70,9 @@ def ordering_state(settings: RestaurantSettings, hours: list[BusinessHours]) -> 
     local_now = datetime.now(ZoneInfo(settings.timezone))
     open_now = is_open_at(hours, local_now)
     if not settings.accepting_orders:
-        return open_now, False, "We're not taking online orders right now."
+        return open_now, False, "We’re not taking online orders right now."
     if settings.enforce_opening_hours and not open_now:
-        return open_now, False, "We're closed at the moment. Online ordering opens with the kitchen."
+        return open_now, False, "We’re closed at the moment. Online ordering opens with the kitchen."
     return open_now, True, None
 
 
