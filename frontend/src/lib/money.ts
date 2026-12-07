@@ -6,8 +6,15 @@ export function toCents(value: string | number): number {
 }
 
 const formatters = new Map<string, Intl.NumberFormat>()
+let defaultCurrency = 'USD'
 
-export function formatMoney(value: string | number, currency = 'USD', { cents = false } = {}): string {
+/** Set from the restaurant's settings once they load. */
+export function setDefaultCurrency(code: string) {
+  if (/^[A-Z]{3}$/.test(code)) defaultCurrency = code
+}
+
+export function formatMoney(value: string | number, currency?: string, { cents = false } = {}): string {
+  currency ??= defaultCurrency
   const amount = cents ? Number(value) / 100 : toCents(value) / 100
   const key = currency
   if (!formatters.has(key)) {

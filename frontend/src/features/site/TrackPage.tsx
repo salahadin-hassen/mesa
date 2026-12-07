@@ -7,27 +7,9 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { formatTime } from '@/lib/format'
 import { formatMoney } from '@/lib/money'
 import { useRestaurant, useTrackedOrder } from '@/lib/queries'
-import type { OrderStatus, PublicOrder } from '@/lib/types'
+import type { PublicOrder } from '@/lib/types'
 import { cn } from '@/lib/utils'
-
-type Step = { status: OrderStatus; label: string }
-
-export function stepsFor(order: Pick<PublicOrder, 'fulfillment'>): Step[] {
-  return order.fulfillment === 'delivery'
-    ? [
-        { status: 'new', label: 'Order received' },
-        { status: 'preparing', label: 'In the kitchen' },
-        { status: 'ready', label: 'Packed and ready' },
-        { status: 'out_for_delivery', label: 'Out for delivery' },
-        { status: 'completed', label: 'Delivered' },
-      ]
-    : [
-        { status: 'new', label: 'Order received' },
-        { status: 'preparing', label: 'In the kitchen' },
-        { status: 'ready', label: 'Ready for pickup' },
-        { status: 'completed', label: 'Picked up' },
-      ]
-}
+import { stepsFor } from './track-steps'
 
 function headline(o: PublicOrder): string {
   const first = o.customer_name.split(' ')[0]

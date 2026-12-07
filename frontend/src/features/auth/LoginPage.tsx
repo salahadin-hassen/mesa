@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { api, ApiError } from '@/lib/api'
 import { keys, useSession } from '@/lib/queries'
 import type { User } from '@/lib/types'
+import { homeFor } from './session'
 
 const schema = z.object({
   email: z.email('Enter your work email'),
@@ -15,10 +16,6 @@ const schema = z.object({
 type Values = z.infer<typeof schema>
 
 type DemoAccount = { role: string; label: string; email: string; password: string }
-
-export function homeFor(user: User) {
-  return user.role === 'kitchen' ? '/kitchen' : '/admin'
-}
 
 function safeNext(next: string | null, user: User) {
   if (!next || !next.startsWith('/') || next.startsWith('//')) return homeFor(user)

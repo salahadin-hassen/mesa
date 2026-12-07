@@ -1,6 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { toApiLines, type CartLine } from '@/features/cart/cart-store'
 import { api } from './api'
+import { setDefaultCurrency } from './money'
 import type { CategoryWithItems, Fulfillment, MenuItem, PublicOrder, Quote, Restaurant, User } from './types'
 
 export const keys = {
@@ -11,7 +12,15 @@ export const keys = {
 }
 
 export function useRestaurant() {
-  return useQuery({ queryKey: keys.restaurant, queryFn: () => api<Restaurant>('/restaurant'), staleTime: 60_000 })
+  return useQuery({
+    queryKey: keys.restaurant,
+    queryFn: async () => {
+      const r = await api<Restaurant>('/restaurant')
+      setDefaultCurrency(r.currency)
+      return r
+    },
+    staleTime: 60_000,
+  })
 }
 
 export function useMenu() {

@@ -3,7 +3,7 @@ import { Link, Navigate, useLocation } from 'react-router'
 import { ErrorState } from '@/components/mesa/states'
 import { useSession } from '@/lib/queries'
 import type { User } from '@/lib/types'
-import { homeFor } from './LoginPage'
+import { homeFor } from './session'
 
 export function RequireRole({ roles, children }: { roles: User['role'][]; children: ReactNode }) {
   const { data: user, isLoading, isError, error, refetch } = useSession()

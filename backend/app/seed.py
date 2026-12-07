@@ -637,7 +637,7 @@ def _random_lines(rng: random.Random, items: list[MenuItem]) -> list[CartLineIn]
     ]
 
 
-def seed_orders(db: Session, days: int = 30) -> int:
+def seed_orders(db: Session, days: int = 75) -> int:
     if db.scalar(select(Order.id).limit(1)):
         return 0
     rng = random.Random(20261207)

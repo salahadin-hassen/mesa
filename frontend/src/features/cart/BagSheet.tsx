@@ -56,7 +56,7 @@ export function BagSheet({ open, onOpenChange }: { open: boolean; onOpenChange: 
                           <p className="tabular text-sm">
                             {priced && !priced.error
                               ? formatMoney(priced.line_total)
-                              : formatMoney(line.unitPriceCents * line.quantity, 'USD', { cents: true })}
+                              : formatMoney(line.unitPriceCents * line.quantity, undefined, { cents: true })}
                           </p>
                         </div>
                         {line.optionNames.length > 0 && (

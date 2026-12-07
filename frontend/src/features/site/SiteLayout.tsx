@@ -21,13 +21,14 @@ function useScrolledPast(px: number) {
 
 export function SiteLayout() {
   const { pathname } = useLocation()
-  const [bagOpen, setBagOpen] = useState(false)
+  // The bag remembers which page it was opened on, so navigating closes it without an effect.
+  const [bagPath, setBagPath] = useState<string | null>(null)
+  const bagOpen = bagPath === pathname
+  const setBagOpen = (open: boolean) => setBagPath(open ? pathname : null)
   const count = cartCount(useCart())
   const scrolled = useScrolledPast(80)
   const overHero = pathname === '/' && !scrolled
   const { data: r } = useRestaurant()
-
-  useEffect(() => setBagOpen(false), [pathname])
 
   const navLink = ({ isActive }: { isActive: boolean }) =>
     cn('transition-opacity hover:opacity-100', isActive ? 'opacity-100' : 'opacity-75')

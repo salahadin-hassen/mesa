@@ -144,7 +144,7 @@ export type AdminOrderRow = {
 
 export type AdminOrderPage = { items: AdminOrderRow[]; total: number; page: number; page_size: number }
 
-export type AdminOrder = PublicOrder & {
+export type AdminOrder = Omit<PublicOrder, 'history'> & {
   id: number
   customer_email: string
   customer_phone: string
