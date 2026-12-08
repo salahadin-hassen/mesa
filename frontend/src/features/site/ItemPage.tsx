@@ -10,12 +10,50 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useBag } from '@/features/cart/bag-context'
 import { cart, useCart, type CartLine } from '@/features/cart/cart-store'
 import { formatMenuPrice, formatMoney, toCents } from '@/lib/money'
-import { useMenuItem, useRestaurant } from '@/lib/queries'
+import { useMenu, useMenuItem, useRestaurant } from '@/lib/queries'
+import { cutoutFor, toneFor } from '@/lib/visual'
+import { Plate } from '@/components/mesa/plate'
 import type { MenuItem, ModifierGroup } from '@/lib/types'
 import { groupError, groupRule } from './modifiers'
 import { cn } from '@/lib/utils'
 
 type Selection = Record<number, number[]>
+
+/** A small copy of the dish photo arcs from the add button into the bag. */
+function flyToBag(from: Element | null, src: string | null, cutout = false) {
+  const to = document.querySelector('[data-bag-button]')
+  if (!from || !to || !src || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const a = from.getBoundingClientRect()
+  const b = to.getBoundingClientRect()
+  const size = 96
+  const ghost = document.createElement('img')
+  ghost.src = src
+  ghost.alt = ''
+  Object.assign(ghost.style, {
+    position: 'fixed',
+    left: `${a.left + a.width / 2 - size / 2}px`,
+    top: `${a.top + a.height / 2 - size / 2}px`,
+    width: `${size}px`,
+    height: `${size}px`,
+    objectFit: cutout ? 'contain' : 'cover',
+    borderRadius: cutout ? '0' : '9999px',
+    zIndex: '60',
+    pointerEvents: 'none',
+    filter: 'drop-shadow(0 12px 14px rgb(60 10 0 / 0.35))',
+  })
+  document.body.appendChild(ghost)
+  const dx = b.left + b.width / 2 - (a.left + a.width / 2)
+  const dy = b.top + b.height / 2 - (a.top + a.height / 2)
+  const anim = ghost.animate(
+    [
+      { transform: 'translate(0, 0) scale(0.6)', opacity: 0 },
+      { transform: `translate(${dx * 0.35}px, ${dy * 0.35 - 90}px) scale(1)`, opacity: 1, offset: 0.35 },
+      { transform: `translate(${dx}px, ${dy}px) scale(0.25)`, opacity: 0.9 },
+    ],
+    { duration: 850, easing: 'cubic-bezier(0.5, 0, 0.2, 1)' },
+  )
+  anim.onfinish = () => ghost.remove()
+}
 
 function initialSelection(item: MenuItem, editing?: CartLine): Selection {
   const sel: Selection = {}
@@ -65,8 +103,8 @@ function GroupFieldset({
               key={o.id}
               className={cn(
                 'flex min-h-12 cursor-pointer items-center gap-3 rounded-md border px-4 py-2.5 transition-colors',
-                checked ? 'border-forest bg-sage/60' : 'border-line hover:border-ink/40',
-                disabled && 'cursor-not-allowed opacity-50 hover:border-line',
+                checked ? 'border-tallow/70 bg-tallow/[0.06]' : 'border-tallow/12 hover:border-tallow/35',
+                disabled && 'cursor-not-allowed opacity-50 hover:border-tallow/12',
               )}
             >
               <input
@@ -110,6 +148,10 @@ function ItemDetail({ item, editing }: { item: MenuItem; editing?: CartLine }) {
   const navigate = useNavigate()
   const bag = useBag()
   const { data: restaurant } = useRestaurant()
+  const { data: menu } = useMenu()
+  const categoryIndex = menu?.findIndex((c) => c.id === item.category_id) ?? -1
+  const category = categoryIndex >= 0 ? menu![categoryIndex] : undefined
+  const tone = toneFor(category?.slug ?? '', Math.max(0, categoryIndex))
   const [selection, setSelection] = useState<Selection>(() => initialSelection(item, editing))
   const [quantity, setQuantity] = useState(editing?.quantity ?? 1)
   const [instructions, setInstructions] = useState(editing?.instructions ?? '')
@@ -121,7 +163,7 @@ function ItemDetail({ item, editing }: { item: MenuItem; editing?: CartLine }) {
   const errors = item.modifier_groups.map((g) => groupError(g, selection[g.id] ?? [])).filter(Boolean)
   const canOrder = restaurant?.can_order_now !== false
 
-  const submit = () => {
+  const submit = (button: Element | null) => {
     setAttempted(true)
     if (errors.length) {
       document.querySelector('[data-group-error="true"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
@@ -144,6 +186,7 @@ function ItemDetail({ item, editing }: { item: MenuItem; editing?: CartLine }) {
       navigate(-1)
       bag.open()
     } else {
+      flyToBag(button, cutoutFor(item.image_url) ?? item.image_url, !!cutoutFor(item.image_url))
       cart.add(line)
       toast.success(`${quantity} × ${item.name} added`, { action: { label: 'View bag', onClick: bag.open } })
     }
@@ -151,17 +194,32 @@ function ItemDetail({ item, editing }: { item: MenuItem; editing?: CartLine }) {
 
   return (
     <div className="grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
-      <div className="relative bg-bone lg:sticky lg:top-16 lg:h-[calc(100svh-4rem)]">
-        {item.image_url ? (
-          <img src={item.image_url} alt={item.name} className="aspect-[4/3] w-full object-cover lg:aspect-auto lg:h-full" />
-        ) : (
-          <div className="aspect-[4/3] lg:h-full" />
+      {/* The dish on its category's colour, like a plate set down on a painted table. */}
+      <div
+        className={cn(
+          'relative flex aspect-[5/4] items-center justify-center overflow-hidden sm:aspect-[16/10] lg:sticky lg:top-16 lg:aspect-auto lg:h-[calc(100svh-4rem)]',
+          tone.bg,
+          tone.fg,
         )}
-        {item.image_credit && (
-          <p className="absolute bottom-3 left-4 text-xs text-linen/85 [text-shadow:0_1px_3px_rgb(0_0_0/0.5)]">
-            {item.image_credit}
-          </p>
+      >
+        <span
+          aria-hidden
+          className="display pointer-events-none absolute inset-x-0 bottom-[-0.12em] select-none text-center text-[clamp(6rem,18vw,16rem)] leading-none opacity-15"
+        >
+          {category?.name}
+        </span>
+        {item.image_url && (
+          <span className="bob relative block w-[min(60%,34rem)] [animation-duration:7s] lg:w-[min(78%,34rem)]">
+            <Plate
+              imageUrl={item.image_url}
+              alt={item.name}
+              loading="eager"
+              muted={!item.is_available}
+              className="land max-h-[70svh] w-full -rotate-6"
+            />
+          </span>
         )}
+        {item.image_credit && <p className="absolute bottom-3 left-4 text-xs font-medium">{item.image_credit}</p>}
       </div>
 
       <div className="px-5 pb-32 pt-8 md:px-10 lg:px-14 lg:pb-16 lg:pt-12">
@@ -169,8 +227,8 @@ function ItemDetail({ item, editing }: { item: MenuItem; editing?: CartLine }) {
           <ArrowLeft className="size-4" /> Menu
         </Link>
         <div className="mt-6 flex items-start justify-between gap-6">
-          <h1 className="font-display text-display-lg">{item.name}</h1>
-          <p className="tabular pt-2 text-2xl">{formatMenuPrice(item.base_price)}</p>
+          <h1 className="display text-[clamp(3.5rem,7vw,6.5rem)]">{item.name}</h1>
+          <p className="tabular mt-2 shrink-0 rounded-full bg-crust px-4 py-1.5 text-2xl font-semibold text-flour">{formatMenuPrice(item.base_price)}</p>
         </div>
         <p className="mt-4 max-w-prose text-lg leading-relaxed text-muted-foreground">{item.description}</p>
         <DietaryTags tags={item.dietary_tags} className="mt-3 text-sm" />
@@ -188,7 +246,7 @@ function ItemDetail({ item, editing }: { item: MenuItem; editing?: CartLine }) {
             className="mt-8"
             onSubmit={(e) => {
               e.preventDefault()
-              submit()
+              submit((e.nativeEvent as SubmitEvent).submitter ?? null)
             }}
           >
             {item.modifier_groups.map((g) => (

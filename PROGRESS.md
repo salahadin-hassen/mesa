@@ -1,6 +1,6 @@
 # MESA: progress record
 
-Last updated 2026-12-07.
+Last updated 2026-12-08.
 
 ## Milestones
 
@@ -13,6 +13,18 @@ Last updated 2026-12-07.
 | M5 Kitchen display | Done | Vitest kitchen board, Playwright kitchen and sync specs |
 | M6 Quality: accessibility, responsive, performance, error states | Done | axe WCAG 2.1 AA audits on 12 pages, overflow checks at 3 viewports, lazy-loaded routes |
 | M7 Delivery: docs, demo data, local setup, production build, deployment | Done, with one caveat | README; production-mode smoke test on the host; **Docker image not built** (no Docker in the dev environment) |
+
+## Guest site redesign (2026-12-08)
+
+The guest pages are bold and colourful, with cut-out food, in the spirit of this year's award-winning food sites (TÒPAS, Délice, Thunderbuns on Awwwards). Tomato `#D42A1A` is the brand colour on a flour `#FFF6E9` base, with crust `#2A1410` for text. Each category takes a colour from its food (`src/lib/visual.ts`): pizza tomato, pasta saffron, grill crust, bowls basil, desserts rose, drinks lemon, small plates tile blue. Headings are Bricolage Grotesque, condensed and heavy (the `display` utility). The theme is the `.theme-site` class, which `SiteLayout` puts on `<html>`; staff pages keep their own theme.
+
+- **Cut-outs.** 21 dish photos have their backgrounds removed (rembg, u2netp model) and are stored in `public/images/cutouts/`. `<Plate>` shows a dish's cut-out, or its photo cropped round when there isn't a clean cut-out (hanger steak, meatballs, roast chicken, quattro formaggi, spiedini, panna cotta, salami). Photos uploaded later in the admin use the round crop.
+- **Hero.** A giant MESA wordmark with dishes scattered in front of and behind it. They land one after another on load, shift in depth with the pointer, fly apart on scroll, and show a name-and-price sticker on hover. Phones get their own composition.
+- **Pizza section.** Pinned while scrolling: the pizza turns while three steps change (48 hours, 450°, the pickup time).
+- **House favourites.** Full-width colour panels slide sideways as the page scrolls down.
+- **Menu bands.** One colour band per category; plates fan out on hover.
+- **Menu page.** A tomato header, pills in each category's colour, category colour bands, and dishes as plates that turn on hover.
+- **Dish page.** The plate sits on its category's colour. Adding to the bag sends the cut-out flying into the bag button.
 
 ## Latest check run
 

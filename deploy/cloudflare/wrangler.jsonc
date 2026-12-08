@@ -1,0 +1,18 @@
+{
+  "name": "mesa",
+  "main": "worker.js",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/media/*"]
+  },
+  "vars": {
+    // The Render web service from render.yaml.
+    "BACKEND_ORIGIN": "https://mesa.onrender.com"
+  },
+  "routes": [{ "pattern": "mesa.sahelyon.com", "custom_domain": true }],
+  "triggers": { "crons": ["*/10 * * * *"] },
+  "observability": { "enabled": true }
+}

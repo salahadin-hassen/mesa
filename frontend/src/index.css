@@ -1,7 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource/young-serif/400.css";
+@import "@fontsource-variable/bricolage-grotesque/standard.css";
 @import "@fontsource-variable/instrument-sans/wght.css";
 
 @custom-variant dark (&:is(.dark *));
@@ -26,7 +26,18 @@
   --color-ember: #b0432c;
   --color-sage: #dfe6dc;
 
-  --font-display: "Young Serif", Georgia, serif;
+  /* Customer site: colours taken from the food. Fixed tones that never remap. */
+  --color-tomato: #d42a1a;
+  --color-flour: #fff6e9;
+  --color-crust: #2a1410;
+  --color-saffron: #f2b233;
+  --color-lemon: #f5e04b;
+  --color-basil: #2f6b45;
+  --color-rose: #f4b6c2;
+  --color-tile: #8fb8de;
+  --color-cocoa: #6e5246;
+
+  --font-display: "Bricolage Grotesque Variable", "Arial Narrow", system-ui, sans-serif;
   --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
 
   /* Display scale (fluid), body scale follows Tailwind defaults. */
@@ -107,6 +118,49 @@
   --accent: #efebe3;
 }
 
+/*
+ * Customer site. Set on <html> while the site layout is mounted, so portals (bag sheet,
+ * toasts) inherit it. Legacy tokens are remapped so older classes still fit the palette.
+ */
+.theme-site {
+  --background: #fff6e9;
+  --foreground: #2a1410;
+  --card: #fffcf6;
+  --card-foreground: #2a1410;
+  --popover: #fffcf6;
+  --popover-foreground: #2a1410;
+  --primary: #d42a1a;
+  --primary-foreground: #fff4e2;
+  --secondary: #f6e9d6;
+  --secondary-foreground: #2a1410;
+  --muted: #f6e9d6;
+  --muted-foreground: #6e5246;
+  --accent: #f6e9d6;
+  --accent-foreground: #2a1410;
+  --destructive: #b3261e;
+  --border: #ead8bf;
+  --input: #d6bd9c;
+  --ring: #d42a1a;
+  --radius: 0.75rem;
+
+  --color-linen: #fff6e9;
+  --color-paper: #fffcf6;
+  --color-bone: #f6e9d6;
+  --color-forest: #d42a1a;
+  --color-forest-deep: #b3261e;
+  --color-moss: #d42a1a;
+  --color-ink: #2a1410;
+  --color-stone: #6e5246;
+  --color-line: #ead8bf;
+  --color-brass: #9a3f0c;
+  --color-ember: #b3261e;
+  --color-sage: #fbe0d8;
+}
+.theme-site ::selection {
+  background: #d42a1a;
+  color: #fff4e2;
+}
+
 /* Kitchen: paper tickets on a dark rail. Maximum contrast, minimum chrome. */
 .theme-kitchen {
   --background: #101a14;
@@ -142,6 +196,11 @@
     outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
+}
+
+@utility display-tight {
+  font-optical-sizing: auto;
+  letter-spacing: -0.02em;
 }
 
 @utility tabular {
@@ -187,7 +246,55 @@
   animation: ticket-arrive 1.2s ease-out 2;
 }
 
+
+/* Heavy condensed display setting used for every big word on the guest site. */
+@utility display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 75%;
+  letter-spacing: -0.025em;
+  line-height: 0.86;
+}
+
+/* Cut-out food sits on the page with a real, soft shadow. */
+@utility plate-shadow {
+  filter: drop-shadow(0 28px 28px rgb(60 10 0 / 0.32)) drop-shadow(0 6px 8px rgb(60 10 0 / 0.18));
+}
+
+/* Dishes in the hero bob gently, each on its own phase. */
+@keyframes bob {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  50% { translate: 0 -10px; rotate: 2deg; }
+}
+.bob {
+  animation: bob 6s ease-in-out infinite;
+}
+
+/* The one orchestrated entrance: plates land on the table one after another. */
+@keyframes land {
+  from { opacity: 0; transform: translateY(-70px) scale(0.7) rotate(-25deg); }
+  60% { opacity: 1; }
+  to { opacity: 1; transform: none; }
+}
+.land {
+  animation: land 1.1s cubic-bezier(0.34, 1.4, 0.5, 1) both;
+}
+
+/* The bag count answers an add with a small bounce. */
+@keyframes bag-bump {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+.bag-bump {
+  animation: bag-bump 0.45s var(--ease-out-soft);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .bob {
+    animation: none !important;
+  }
+
   *,
   *::before,
   *::after {
