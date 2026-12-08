@@ -10,7 +10,7 @@
   },
   "vars": {
     // The Render web service from render.yaml.
-    "BACKEND_ORIGIN": "https://mesa.onrender.com"
+    "BACKEND_ORIGIN": "https://mesa-yzws.onrender.com"
   },
   "routes": [{ "pattern": "mesa.sahelyon.com", "custom_domain": true }],
   "triggers": { "crons": ["*/10 * * * *"] },
